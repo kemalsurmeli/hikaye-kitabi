@@ -269,6 +269,21 @@ textarea{font-family:'Mali',sans-serif;font-size:15px}
 #wipe{position:fixed;inset:0;z-index:61;pointer-events:none;width:100%;height:100%}
 @media (max-width:860px){.cw-body{grid-template-columns:1fr}.cw-prev{border-right:none;border-bottom:2.5px dashed #d9c7aa;min-height:220px}.mascot{width:100px}.lib-hello{display:none}}
 
+/* ---------- Yapay zeka ile resim ---------- */
+button.ai{background:linear-gradient(135deg,#7B5CA8,#E27A92);color:#fff}
+.ai-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ai-tabs button{padding:10px 6px;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ai-tabs button small{font-family:'Mali',sans-serif;font-weight:600;font-size:11px;opacity:.8}
+.ai-tabs button.on{background:var(--violet);color:#fff}
+.ai-body{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 16px;overflow:auto;min-height:0}
+.ai-pic{background:repeating-conic-gradient(#f2ece4 0 25%,#fff 0 50%) 0 0/24px 24px;border:2.5px dashed #d9c7aa;border-radius:18px;min-height:240px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;text-align:center;padding:10px}
+.ai-pic img{max-width:100%;max-height:46vh;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ai-pic .ph{color:var(--muted);font-weight:700;line-height:1.5}
+.ai-lbl{font-family:'Grandstander';font-weight:800;font-size:14px;margin:0 0 6px;color:var(--clayDk)}
+.ai-styles{display:flex;flex-wrap:wrap;gap:6px}
+.ai-note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.ai-off{background:#fff0e0;border:2px solid var(--ochre);border-radius:12px;padding:8px 10px;font-size:13px;margin:0 16px}
+@media (max-width:860px){.ai-body{grid-template-columns:1fr}.ai-pic{min-height:180px}}
 </style>
 </head>
 <body>
@@ -284,7 +299,7 @@ textarea{font-family:'Mali',sans-serif;font-size:15px}
   </div>
   <div class="lib-grid" id="libGrid"></div>
   <div class="hint">
-    💡 Bu program tamamen <b>internetsiz</b> çalışır. Kitapların bu tarayıcının içinde otomatik saklanır.<br>
+    💡 Bu program <b>internetsiz</b> çalışır (yalnızca ✨ Yapay Zeka ile Resim Yap internet ister). Kitapların bu tarayıcının içinde otomatik saklanır.<br>
     Yedek almak veya başka bilgisayara taşımak için kitabın içinde <b>💾 Dosyaya Kaydet</b> düğmesini kullan.
   </div>
 </div>
@@ -328,12 +343,43 @@ textarea{font-family:'Mali',sans-serif;font-size:15px}
           <div class="chips" id="stFrame"></div>
           <div class="row"><label>Çıkartma kenarı</label><input type="range" id="stOutline" min="0" max="30" value="0"></div>
         </div>
-        <div class="sec"><button id="stDrawOver" style="width:100%">✏️ Resmin üzerine çiz / boya</button></div>
+        <div class="sec"><button id="stDrawOver" style="width:100%">✏️ Resmin üzerine çiz / boya</button>
+          <button id="stAI" class="ai" style="width:100%;margin-top:8px">✨ Yapay zekayla masal resmine çevir</button></div>
       </div>
     </div>
     <div class="mfoot"><button data-close>Vazgeç</button><button class="primary" id="stApply">✨ Sayfaya Ekle</button></div>
   </div>
 </div>
+
+<!-- ================= YAPAY ZEKA İLE RESİM ================= -->
+<div id="aiModal" class="modal hidden">
+  <div class="mbox" style="width:min(980px,100%)">
+    <div class="mhead"><h2>✨ Yapay Zeka ile Resim Yap</h2><button class="ghost" data-close>✖</button></div>
+    <div class="ai-off hidden" id="aiOff">📡 Bu özellik internet ister. Kitabın geri kalanı internetsiz çalışmaya devam eder.</div>
+    <div class="ai-body">
+      <div>
+        <div class="ai-tabs" id="aiTabs">
+          <button data-m="cizim">✏️ Çizimden<small>kendi çizimin</small></button>
+          <button data-m="gorsel">📷 Görselden<small>fotoğraf / resim</small></button>
+          <button data-m="tarif">💬 Tariften<small>anlat, çizeyim</small></button>
+        </div>
+        <div class="ai-pic" id="aiSrc"></div>
+        <div id="aiSrcBtns" class="btns" style="margin-top:8px"></div>
+        <div style="margin-top:12px"><div class="ai-lbl" id="aiPromptLbl">Ne olsun?</div>
+          <textarea id="aiPrompt" style="min-height:70px" maxlength="600"></textarea></div>
+        <div style="margin-top:10px"><div class="ai-lbl">🎨 Hangi stilde?</div><div class="ai-styles" id="aiStyles"></div></div>
+      </div>
+      <div>
+        <div class="ai-lbl">🌟 Sihirli resim</div>
+        <div class="ai-pic" id="aiOut"><div class="ph">Burada yapay zekanın<br>yaptığı resim görünecek</div></div>
+        <label class="ai-note" style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox" id="aiConsent"> Ben bir yetişkinim ve resmin, yapay zeka ile işlenmek için internete gönderilmesine izin veriyorum. Resimler saklanmaz.</label>
+        <div class="ai-note" id="aiInfo"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button data-close>Vazgeç</button><button class="ai" id="aiGo">✨ Sihirli Resmi Yap</button><button class="primary hidden" id="aiUse">➜ Sayfaya Ekle</button></div>
+  </div>
+</div>
+<input type="file" id="aiFile" accept="image/*" class="hidden">
 
 <!-- ================= ÇİZİM TAHTASI ================= -->
 <div id="drawer" class="modal hidden">
@@ -1686,6 +1732,7 @@ function renderPanel(){
   h+=`<div class="sec"><h3>🖼️ Resim ekle</h3><div class="big-actions">
       <button class="primary" id="pAddImg">📷 Resim / Fotoğraf</button>
       <button class="blue" id="pDraw">✏️ Kendim Çizeyim</button>
+      <button class="ai wide" id="pAI">✨ Yapay Zeka ile Resim Yap</button>
       <button class="clay wide" id="pClawd">🧡 Karakter ekle: Clawd</button></div>
       <div class="hint" style="margin-top:8px;font-size:12px">Resmi sayfaya sürükleyip bırakabilir veya yapıştırabilirsin (Ctrl+V).</div></div>`;
   if(it){
@@ -1740,6 +1787,7 @@ function renderPanel(){
   $('#pAddImg',pn).onclick=()=>{imgTarget=null;$('#fileImg').click()};
   $('#pDraw',pn).onclick=()=>openDrawer(null,res=>openStudio(res,{style:'firca',remove:true,outline:8}));
   $('#pClawd',pn).onclick=openClawd;
+  $('#pAI',pn).onclick=()=>openAI();
   $('#pEmojis',pn).onclick=e=>{const b=e.target.closest('button');if(!b)return;const it={id:uid(),type:'emoji',ch:b.textContent,x:30+Math.random()*40,y:30+Math.random()*30,w:10,rot:0};p.items.push(it);selId=it.id;touch();renderStage();renderPanel()};
   $('#pThemes',pn).onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=THEMES[b.dataset.t];Object.assign(p,{bg:t.bg,bg2:t.bg2,pattern:p.type==='cover'||p.pattern!=='none'?t.pattern:'none',pc:t.pc});if(p.type!=='cover'&&t.pattern!=='none'&&p.pattern==='none')p.pattern=t.pattern;touch();renderStage();renderPanel()};
   $('#pNoGrad',pn).onclick=()=>{p.bg2='';touch();renderStage();renderPanel()};
@@ -2082,6 +2130,66 @@ $('#stApply').onclick=async()=>{
 $('#stDrawOver').onclick=()=>{clearInterval(pvAnim);const tgt=ST.target,opts={...ST.opts};closeModal('#studio');openDrawer(ST.img,res=>openStudio(res,opts,tgt))};
 function closeModal(sel){$(sel).classList.add('hidden');if(sel==='#studio'){clearInterval(pvAnim);pvJob++}}
 $$('[data-close]').forEach(b=>b.onclick=()=>closeModal('#'+b.closest('.modal').id));
+
+/* =====================================================================
+   YAPAY ZEKA İLE RESİM (çizimden, görselden, tariften). İnternet ister;
+   anahtar sunucuda durur. Sonuç kitabın içine kaydedilir, sonra internetsiz açılır.
+   ===================================================================== */
+const AI_URL='https://zxuconepoweykeilwxyj.supabase.co/functions/v1/ai-image';
+const AI_STYLES={masal:'🎬 Animasyon filmi',cizgi:'📺 Çizgi film',suluboya:'💧 Sulu boya',pastel:'🖍️ Pastel boya',kil:'🧱 Oyun hamuru',anime:'🌸 Anime'};
+const AI={mode:'cizim',srcs:{cizim:null,gorsel:null},out:null,style:'masal',busy:false,get src(){return this.srcs[this.mode]||null},set src(v){if(this.mode!=='tarif')this.srcs[this.mode]=v}};
+function aiAspect(){return{yatay:'4:3',kare:'1:1',dikey:'3:4'}[book&&book.format]||'4:3'}
+function openAI(mode,src){
+  AI.mode=mode||AI.mode;AI.out=null;if(src!==undefined)AI.src=src;$('#aiPrompt').value='';
+  $('#aiConsent').checked=localStorage.getItem('aiConsent')==='1';
+  $('#aiOff').classList.toggle('hidden',navigator.onLine!==false);
+  $('#aiOut').innerHTML='<div class="ph">Burada yapay zekanın<br>yaptığı resim görünecek</div>';
+  $('#aiUse').classList.add('hidden');$('#aiGo').textContent='✨ Sihirli Resmi Yap';$('#aiInfo').textContent='';
+  renderAI();$('#aiModal').classList.remove('hidden');
+}
+function renderAI(){
+  $$('#aiTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===AI.mode));
+  const t=AI.mode==='tarif',s=$('#aiSrc');
+  s.style.display=t?'none':'';
+  if(!t)s.innerHTML=AI.src?`<img src="${AI.src}" alt="">`:`<div class="ph">${AI.mode==='cizim'?'✏️ Önce bir resim çiz':'📷 Bir fotoğraf ya da resim seç'}</div>`;
+  $('#aiSrcBtns').innerHTML=t?'':(AI.mode==='cizim'?`<button class="blue" id="aiDraw">✏️ ${AI.src?'Çizimi değiştir':'Çizim tahtasını aç'}</button>`:'')+`<button id="aiPick">📂 ${AI.mode==='cizim'?'Kâğıttaki çizimin fotoğrafı':'Resim seç'}</button>`;
+  $('#aiPromptLbl').textContent=t?'💬 Ne çizeyim? Anlat bakalım':'💬 Eklemek istediğin bir şey var mı? (isteğe bağlı)';
+  $('#aiPrompt').placeholder=t?'örn. Ormanda kırmızı şemsiyeli küçük bir tavşan, yağmur yağıyor':'örn. kedinin başına taç koy, arkası gece olsun';
+  $('#aiStyles').innerHTML=Object.entries(AI_STYLES).map(([k,l])=>`<button class="chip${k===AI.style?' on':''}" data-s="${k}">${l}</button>`).join('');
+  const d=$('#aiDraw');if(d)d.onclick=async()=>{let im=null;if(AI.srcs.cizim){try{im=await loadImage(AI.srcs.cizim)}catch(_){}}openDrawer(im,url=>{AI.srcs.cizim=url;renderAI()})};
+  const p=$('#aiPick');if(p)p.onclick=()=>$('#aiFile').click();
+}
+$('#aiTabs').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||AI.busy)return;AI.mode=b.dataset.m;renderAI()};
+$('#aiStyles').onclick=e=>{const b=e.target.closest('[data-s]');if(b){AI.style=b.dataset.s;renderAI()}};
+$('#aiFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{AI.src=await readFile(f);renderAI()}catch(_){toast('Resim okunamadı')}});
+$('#aiConsent').onchange=e=>localStorage.setItem('aiConsent',e.target.checked?'1':'0');
+async function aiShrink(src,max=1024){const im=await loadImage(src);const sc=Math.min(1,max/Math.max(im.width,im.height));const c=newCanvas(im.width*sc,im.height*sc),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}
+$('#aiGo').onclick=async()=>{
+  if(AI.busy)return;
+  const prompt=$('#aiPrompt').value.trim();
+  if(AI.mode==='tarif'&&prompt.length<3){toast('Ne çizeyim? Birkaç kelimeyle anlat 💬');$('#aiPrompt').focus();return}
+  if(AI.mode!=='tarif'&&!AI.src){toast(AI.mode==='cizim'?'Önce bir resim çiz ✏️':'Önce bir resim seç 📷');return}
+  if(!$('#aiConsent').checked){toast('Devam etmek için bir yetişkinin izin kutusunu işaretlemesi gerekiyor',3500);return}
+  if(navigator.onLine===false){toast('İnternet yok. Bu özellik internet ister 📡',3500);return}
+  AI.busy=true;$('#aiGo').disabled=true;$('#aiUse').classList.add('hidden');
+  $('#aiOut').innerHTML='<div class="busy">Sihir yapılıyor... (10-20 sn)</div>';$('#aiOut').scrollIntoView({block:'nearest',behavior:'smooth'});
+  try{
+    const body={mode:AI.mode,prompt,style:AI.style,aspect:aiAspect()};
+    if(AI.mode!=='tarif')body.image=await aiShrink(AI.src);
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    let j={};try{j=await r.json()}catch(_){}
+    if(!r.ok||!j.image)throw new Error(j.error||'Sihir şu an olmadı, biraz sonra tekrar dene.');
+    AI.out=j.image;$('#aiOut').innerHTML=`<img src="${AI.out}" alt="">`;
+    $('#aiUse').classList.remove('hidden');$('#aiGo').textContent='🔁 Bir daha dene';
+    $('#aiInfo').textContent=j.left!=null?`Bugün ${j.left} sihir hakkın kaldı.`:'';
+  }catch(e){
+    const msg=e&&e.name==='TypeError'?'Sunucuya ulaşılamadı. İnterneti kontrol et 📡':e.message;
+    $('#aiOut').innerHTML=`<div class="ph">😕 ${esc(msg)}</div>`;
+  }
+  AI.busy=false;$('#aiGo').disabled=false;
+};
+$('#aiUse').onclick=()=>{if(!AI.out)return;const out=AI.out;closeModal('#aiModal');openStudio(out,{style:'orijinal'})};
+$('#stAI').onclick=()=>{const src=ST.src;closeModal('#studio');openAI('gorsel',src)};
 
 /* =====================================================================
    Çizim tahtası
